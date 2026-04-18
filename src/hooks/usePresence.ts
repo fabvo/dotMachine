@@ -1,14 +1,13 @@
-import { useEffect, useRef, useState, useCallback } from 'react'
+import { useEffect, useRef, useState, useCallback } from 'react' 
 import { supabase, getUserColor } from '../lib/supabase'
 import type { PresenceState } from '../types'
 
 interface UsePresenceOptions {
   userId: string
   username: string
-  canvasRef: React.RefObject<HTMLCanvasElement>
 }
 
-export function usePresence({ userId, username, canvasRef }: UsePresenceOptions) {
+export function usePresence({ userId, username }: UsePresenceOptions) {
   const [onlineUsers, setOnlineUsers] = useState<PresenceState[]>([])
   const channelRef = useRef<ReturnType<typeof supabase.channel> | null>(null)
   const cursorThrottleRef = useRef<number>(0)

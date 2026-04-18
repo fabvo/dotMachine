@@ -29,7 +29,7 @@ export function Toolbar({
     <div className="toolbar">
       <div className="toolbar-left">
         <div className="brand">
-          <span className="brand-title">Zeichenmaschine</span>
+          <span className="brand-title">dotMachine</span>
           <span className="brand-user">/{username}</span>
         </div>
       </div>

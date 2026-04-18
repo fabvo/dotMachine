@@ -37,7 +37,6 @@ export function Canvas({
   const { onlineUsers, updateCursor, drawCursors, userColor } = usePresence({
     userId,
     username,
-    canvasRef,
   })
 
   // Callbacks nach oben
