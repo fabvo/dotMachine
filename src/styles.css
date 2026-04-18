@@ -1,0 +1,331 @@
+/* ── Reset & Base ─────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0c0c0c;
+  --surface: #161616;
+  --surface2: #1e1e1e;
+  --border: rgba(255,255,255,0.08);
+  --border-strong: rgba(255,255,255,0.16);
+  --text: #f0ede8;
+  --text-muted: rgba(240,237,232,0.45);
+  --accent: #e8e0d5;
+  --font-mono: 'IBM Plex Mono', 'Courier New', monospace;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --toolbar-h: 52px;
+  --footer-h: 40px;
+}
+
+html, body, #root {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-mono);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── App Layout ───────────────────────────────────────────────────────────── */
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+}
+
+/* ── Toolbar ──────────────────────────────────────────────────────────────── */
+.toolbar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: var(--toolbar-h);
+  padding: 0 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  z-index: 10;
+  flex-wrap: wrap;
+}
+
+.toolbar-left { display: flex; align-items: center; }
+.toolbar-center { display: flex; align-items: center; gap: 14px; flex: 1; justify-content: center; }
+.toolbar-right { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+
+.brand { display: flex; align-items: baseline; gap: 4px; }
+.brand-title {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-style: italic;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+.brand-user { font-size: 11px; color: var(--text-muted); }
+
+/* Color palette */
+.color-palette { display: flex; gap: 5px; align-items: center; }
+.color-btn {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.1s;
+  flex-shrink: 0;
+}
+.color-btn:hover { transform: scale(1.2); }
+.color-btn.active {
+  transform: scale(1.25);
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px rgba(255,255,255,0.5);
+}
+
+/* Size slider */
+.size-control { display: flex; align-items: center; gap: 6px; }
+.size-label { font-size: 13px; color: var(--text-muted); }
+.size-slider {
+  width: 80px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.size-value { font-size: 11px; color: var(--text-muted); min-width: 20px; }
+
+.dot-count { font-size: 11px; color: var(--text-muted); }
+
+.snapshot-btn, .info-btn {
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  color: var(--text-muted);
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.15s, color 0.15s;
+}
+.snapshot-btn:hover, .info-btn:hover {
+  background: var(--surface2);
+  color: var(--text);
+}
+.snapshot-btn:disabled { opacity: 0.4; cursor: default; }
+
+/* Info panel */
+.info-panel {
+  position: absolute;
+  top: calc(var(--toolbar-h) + 8px);
+  right: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  padding: 14px 16px;
+  width: 280px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--text-muted);
+  z-index: 100;
+}
+.info-panel p + p { margin-top: 8px; }
+.info-panel strong { color: var(--text); }
+.info-close {
+  float: right;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+}
+
+/* ── Canvas Area ──────────────────────────────────────────────────────────── */
+.canvas-wrapper {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+  background: #f5f0eb; /* Leinwand ist hell */
+}
+
+.canvas-container {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.main-canvas {
+  position: absolute;
+  top: 0; left: 0;
+  display: block;
+}
+
+.overlay-canvas {
+  position: absolute;
+  top: 0; left: 0;
+  display: block;
+  cursor: crosshair;
+}
+
+.canvas-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(245,240,235,0.8);
+  font-size: 13px;
+  color: #888;
+  font-family: var(--font-mono);
+  z-index: 5;
+}
+
+/* Cooldown ring in center */
+.cooldown-overlay {
+  position: absolute;
+  bottom: 16px;
+  right: 16px;
+  width: 40px;
+  height: 40px;
+  pointer-events: none;
+  z-index: 4;
+}
+.cooldown-ring { width: 100%; height: 100%; filter: drop-shadow(0 1px 3px rgba(0,0,0,0.4)); }
+
+/* Online users */
+.online-badges {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  z-index: 4;
+}
+.user-badge {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-weight: 500;
+  color: #fff;
+  font-family: var(--font-mono);
+  border: 1.5px solid rgba(255,255,255,0.4);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.own-badge { border-color: rgba(255,255,255,0.8); }
+.online-count {
+  font-size: 10px;
+  color: rgba(0,0,0,0.4);
+  margin-left: 4px;
+  font-family: var(--font-mono);
+}
+
+/* ── Footer ───────────────────────────────────────────────────────────────── */
+.footer {
+  height: var(--footer-h);
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+  z-index: 10;
+}
+
+/* ── Timeline ─────────────────────────────────────────────────────────────── */
+.timeline-toggle {
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-family: var(--font-mono);
+  padding: 4px 10px;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.timeline-toggle:hover { background: var(--surface2); color: var(--text); }
+
+.timeline-panel {
+  position: absolute;
+  bottom: var(--footer-h);
+  left: 16px;
+  width: 240px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  padding: 12px;
+  z-index: 50;
+  max-height: 340px;
+  overflow-y: auto;
+}
+.timeline-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.timeline-title { font-size: 12px; color: var(--text); font-weight: 500; }
+.timeline-close {
+  background: none; border: none;
+  color: var(--text-muted); cursor: pointer; font-size: 16px; line-height: 1;
+}
+.timeline-empty { font-size: 11px; color: var(--text-muted); line-height: 1.6; }
+
+.timeline-list { display: flex; flex-direction: column; gap: 3px; }
+.timeline-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 8px;
+  background: var(--surface2);
+  border: none;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: background 0.1s;
+  color: var(--text);
+  font-family: var(--font-mono);
+  text-align: left;
+}
+.timeline-item:hover { background: rgba(255,255,255,0.08); }
+.timeline-time { font-size: 11px; }
+.timeline-dots { font-size: 10px; color: var(--text-muted); }
+
+.timeline-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+}
+.timeline-modal-inner {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  padding: 16px;
+  max-width: 90vw;
+  max-height: 90vh;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.timeline-modal-meta { font-size: 11px; color: var(--text-muted); }
+.timeline-img { max-width: 100%; height: auto; border-radius: 4px; display: block; }
+.timeline-download {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-decoration: none;
+  font-family: var(--font-mono);
+}
+.timeline-download:hover { color: var(--text); }
+
+/* ── Responsive ───────────────────────────────────────────────────────────── */
+@media (max-width: 600px) {
+  .toolbar { height: auto; padding: 8px 12px; gap: 10px; }
+  .toolbar-center { flex-direction: column; gap: 8px; }
+  .brand-title { font-size: 15px; }
+}
